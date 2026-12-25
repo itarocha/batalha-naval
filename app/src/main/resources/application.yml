@@ -1,0 +1,22 @@
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: text/html,text/css,application/javascript,application/json
+
+spring:
+  application:
+    name: batalha-naval
+  web:
+    resources:
+      # Em desenvolvimento (mvn spring-boot:run dentro de app/), serve ../front ao vivo.
+      # No JAR empacotado, usa o fallback classpath:/static/ com a cópia feita pelo Maven.
+      static-locations: file:../front/,classpath:/static/
+      cache:
+        cachecontrol:
+          no-cache: true
+
+logging:
+  level:
+    root: INFO
+    com.batalhanaval: INFO
