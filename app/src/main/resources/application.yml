@@ -9,9 +9,10 @@ spring:
     name: batalha-naval
   web:
     resources:
-      # Em desenvolvimento (mvn spring-boot:run dentro de app/), serve ../front ao vivo.
-      # No JAR empacotado, usa o fallback classpath:/static/ com a cópia feita pelo Maven.
-      static-locations: file:../front/,classpath:/static/
+      # Serve o front-end ao vivo em desenvolvimento, independentemente de o processo
+      # ser iniciado na raiz do projeto (IDEs) ou em app/ (Maven). No JAR empacotado
+      # fora do projeto, usa o fallback classpath:/static/ com a cópia feita pelo Maven.
+      static-locations: file:${user.dir}/front/,file:${user.dir}/../front/,classpath:/static/
       cache:
         cachecontrol:
           no-cache: true

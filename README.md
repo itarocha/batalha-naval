@@ -64,7 +64,7 @@ batalha_naval/
 ```
 
 - **`app/`** contém todo o projeto Java/Maven.
-- **`front/`** contém todo o front-end, sem dependências externas. Em desenvolvimento (`./mvnw spring-boot:run` dentro de `app/`), ele é servido ao vivo de `../front`; no build (`./mvnw package`), o Maven copia `front/` para dentro do JAR (`BOOT-INF/classes/static/`), de modo que o JAR é autossuficiente.
+- **`front/`** contém todo o front-end, sem dependências externas. Em desenvolvimento (`./mvnw spring-boot:run` dentro de `app/`, ou executando a classe `BatalhaNavalApplication` pela IDE com diretório de trabalho na raiz ou em `app/`), ele é servido ao vivo de `front/`; no build (`./mvnw package`), o Maven copia `front/` para dentro do JAR (`BOOT-INF/classes/static/`), de modo que o JAR é autossuficiente.
 
 ---
 
@@ -142,7 +142,7 @@ cd app
 ./mvnw spring-boot:run
 ```
 
-Nesse modo o Spring serve `../front/` diretamente (alterações em HTML/CSS/JS aparecem ao recarregar a página, sem rebuild). Ao executar o JAR de qualquer outro diretório, o fallback `classpath:/static/` (cópia empacotada) é usado automaticamente.
+Nesse modo o Spring serve `front/` diretamente (alterações em HTML/CSS/JS aparecem ao recarregar a página, sem rebuild). Também funciona executando `BatalhaNavalApplication` pela IDE (IntelliJ/Eclipse), com diretório de trabalho na raiz do projeto ou em `app/`, mesmo que a IDE não copie o front para `target/classes/static`. Ao executar o JAR de qualquer outro diretório, o fallback `classpath:/static/` (cópia empacotada) é usado automaticamente.
 
 ### 5. Parar o servidor
 
@@ -351,7 +351,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
 - **Desconexão**: queda de qualquer jogador remove a sala, notifica o adversário com `opponent_left` e o cliente mostra o overlay "O adversário saiu da partida". A reconexão de partida em andamento está fora do escopo; o cliente WebSocket reconecta o transporte para permitir voltar ao lobby e criar/entrar em outra sala sem recarregar a página.
 - **Sem vazamento de frota**: a frota só é incluída em `game_over`; durante `PLAYING` apenas `shot_result` informa comprimento/casas de navios efetivamente atingidos/afundados.
 - **Front-end**: módulos ES nativos, sem build/bundler; o CSS usa variáveis, grid, `clamp()`, `aspect-ratio`, `backdrop-filter` e animações/keyframes; os efeitos de impacto usam classes CSS + partículas DOM temporárias (removidas ao final); o áudio usa osciladores/ruído sintetizados via Web Audio API.
-- **Empacotamento**: `maven-resources-plugin` (execução `copy-frontend` na fase `process-resources`) copia `../front` para `${project.build.outputDirectory}/static`, tornando o JAR autossuficiente. `application.yml` define `static-locations: file:../front/,classpath:/static/` para desenvolvimento ao vivo com fallback para o JAR.
+- **Empacotamento**: `maven-resources-plugin` (execução `copy-frontend` na fase `process-resources`) copia `../front` para `${project.build.outputDirectory}/static`, tornando o JAR autossuficiente. `application.yml` define `static-locations: file:${user.dir}/front/,file:${user.dir}/../front/,classpath:/static/` para servir o front ao vivo tanto com o processo iniciado na raiz do projeto (IDEs) quanto em `app/` (Maven), com fallback para a cópia empacotada no JAR.
 
 ---
 
@@ -462,7 +462,8 @@ Execute preferencialmente com **duas abas/janelas** (mesma máquina) e depois co
 | `mvnw: Permission denied` | Execute `chmod +x app/mvnw` ou rode `bash app/mvnw ...`. |
 | `JAVA_HOME` não definido / versão errada do Java | Exporte `JAVA_HOME=/home/itamar/jdks/temurin-21.0.13` e `PATH="$JAVA_HOME/bin:$PATH"`. O projeto exige Java 21 (`<java.version>21</java.version>`). |
 | Primeiro build lento ou falha ao baixar Maven | É necessário acesso à internet apenas nessa etapa (Maven Central para o wrapper/dependências). Depois o JAR roda offline. |
-| Alterações no front não aparecem com `java -jar` | O JAR usa a cópia de `front/` empacotada. Em desenvolvimento use `./mvnw spring-boot:run` em `app/` (serve `../front` ao vivo) ou rode `./mvnw package` novamente. |
+| Alterações no front não aparecem com `java -jar` | O JAR usa a cópia de `front/` empacotada. Em desenvolvimento use `./mvnw spring-boot:run` em `app/` (serve `front/` ao vivo) ou rode `./mvnw package` novamente. |
+| Página "Whitelabel Error Page" / 404 em `/` ao rodar pela IDE | O front precisa ser encontrado em `front/` (diretório de trabalho na raiz ou em `app/`) ou em `classpath:/static/`. Confirme que o `application.yml` atualizado está em uso e que o diretório de trabalho da execução é a raiz do projeto ou `app/` (no IntelliJ: Run → Edit Configurations → Working directory). |
 | Tela de fim de jogo demora um pouco | O overlay só aparece depois da animação do último disparo (respeitando `prefers-reduced-motion`, que reduz o tempo). |
 
 ---
