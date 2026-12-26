@@ -802,9 +802,10 @@ export class PlacementController {
     const locked = this.#isLocked();
     const validation = validateFleet(this.ships);
     const occupied = this.ships.reduce((sum, ship) => sum + (ship.cells ? ship.cells.length : 0), 0);
+    const totalCells = this.ships.reduce((sum, ship) => sum + ship.length, 0);
 
-    this.els.counter.textContent = `${placed} / 5 navios posicionados`;
-    this.els.cellsMeta.textContent = `${occupied} / 16 casas ocupadas`;
+    this.els.counter.textContent = `${placed} / ${this.ships.length} navios posicionados`;
+    this.els.cellsMeta.textContent = `${occupied} / ${totalCells} casas ocupadas`;
     this.els.btnConfirm.disabled = locked || !validation.valid;
     this.els.btnRotate.disabled = locked || !this.selectedId;
     this.els.btnRandom.disabled = locked;

@@ -17,9 +17,9 @@ class FleetValidatorTest {
 
         assertThat(ships).hasSize(5);
         assertThat(ships).extracting(Ship::name)
-                .containsExactly("Porta-aviões", "Encouraçado", "Cruzador", "Fragata", "Submarino");
-        assertThat(ships).extracting(Ship::length).containsExactly(5, 4, 3, 3, 1);
-        assertThat(ships.stream().mapToInt(s -> s.cells().size()).sum()).isEqualTo(16);
+                .containsExactly("Porta-aviões", "Encouraçado", "Destroier", "Submarino", "Barco de patrulha");
+        assertThat(ships).extracting(Ship::length).containsExactly(5, 4, 3, 3, 2);
+        assertThat(ships.stream().mapToInt(s -> s.cells().size()).sum()).isEqualTo(17);
         assertThat(ships.get(2).cells()).extracting(Coord::format).containsExactly("F1", "F2", "F3");
     }
 
@@ -30,13 +30,13 @@ class FleetValidatorTest {
                 ship(3, "G1", "H1", "I1"),
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "G3", "H3", "I3"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         List<Ship> ships = FleetValidator.validate(placements);
 
         assertThat(ships).extracting(Ship::name)
-                .containsExactly("Porta-aviões", "Cruzador", "Encouraçado", "Fragata", "Submarino");
+                .containsExactly("Porta-aviões", "Destroier", "Encouraçado", "Submarino", "Barco de patrulha");
         assertThat(ships.get(1).cells()).extracting(Coord::format).containsExactly("G1", "H1", "I1");
     }
 
@@ -47,7 +47,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F3", "F1", "F2"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         ));
 
         assertThat(ships.get(0).cells()).extracting(Coord::format)
@@ -63,13 +63,13 @@ class FleetValidatorTest {
                 ship(4, "A2", "B2", "C2", "D2"),    // encostado na horizontal
                 ship(3, "E2", "E3", "E4"),          // encostado na diagonal e na borda
                 ship(3, "G1", "H1", "I1"),          // separado por nada? toca E1 via F1 livre; diagonal com E2
-                ship(1, "A10")
+                ship(2, "J9", "J10")
         );
 
         List<Ship> ships = FleetValidator.validate(touching);
 
         assertThat(ships).hasSize(5);
-        assertThat(ships.stream().flatMap(s -> s.cells().stream()).distinct().count()).isEqualTo(16);
+        assertThat(ships.stream().flatMap(s -> s.cells().stream()).distinct().count()).isEqualTo(17);
     }
 
     @Test
@@ -79,7 +79,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -94,7 +94,7 @@ class FleetValidatorTest {
                 ship(4, "A1", "A2", "A3", "A4"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -109,7 +109,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F2", "F3", "F4"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -124,7 +124,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -134,7 +134,7 @@ class FleetValidatorTest {
 
     @Test
     void rejectsWrongNumberOfShips() {
-        assertThatThrownBy(() -> FleetValidator.validate(List.of(ship(1, "A1"))))
+        assertThatThrownBy(() -> FleetValidator.validate(List.of(ship(2, "J9", "J10"))))
                 .isInstanceOf(FleetValidationException.class)
                 .hasMessageContaining("exatamente 5 navios");
         assertThatThrownBy(() -> FleetValidator.validate(null))
@@ -148,7 +148,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(2, "J9", "J10")
+                ship(1, "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -163,7 +163,7 @@ class FleetValidatorTest {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))
@@ -177,7 +177,8 @@ class FleetValidatorTest {
                 new ShipPlacement(5, null),
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
-                ship(3, "H5", "H6", "H7")
+                ship(3, "H5", "H6", "H7"),
+                ship(2, "J9", "J10")
         );
 
         assertThatThrownBy(() -> FleetValidator.validate(fleet))

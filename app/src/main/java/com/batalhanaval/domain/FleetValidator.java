@@ -10,7 +10,7 @@ import java.util.Set;
 /**
  * Valida um posicionamento de frota e constrói os navios.
  *
- * Regras: 5 navios (5, 4, 3, 3, 1), todos dentro do tabuleiro, contíguos e retos
+ * Regras: 5 navios (5, 4, 3, 3, 2), todos dentro do tabuleiro, contíguos e retos
  * (horizontal ou vertical). Navios podem encostar, mas não podem compartilhar casas.
  */
 public final class FleetValidator {
@@ -33,7 +33,7 @@ public final class FleetValidator {
         lengths.sort(Integer::compareTo);
         if (!lengths.equals(FleetSpec.REQUIRED_LENGTHS)) {
             throw new FleetValidationException(
-                    "A frota deve conter 1 navio de 5, 1 de 4, 2 de 3 e 1 de 1 casa.");
+                    "A frota deve conter 1 navio de 5, 1 de 4, 2 de 3 e 1 de 2 casas.");
         }
 
         Set<Coord> occupied = new HashSet<>();

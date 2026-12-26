@@ -13,7 +13,7 @@ Construir o jogo clássico Batalha Naval para dois jogadores em rede local (LAN)
 - comunicação em tempo real via **WebSocket**;
 - interface no navegador em **HTML + CSS + JavaScript puro** (sem frameworks, sem CDNs, sem bibliotecas);
 - dois tabuleiros 10×10 por jogador (ataque e própria frota);
-- frota de 5 navios totalizando 16 casas;
+- frota de 5 navios totalizando 17 casas;
 - visual moderno neon/esfumaçado, responsivo e com animações de erro, acerto, afundamento e fim de jogo.
 
 O host executa o servidor e cria uma sala; o adversário entra pelo navegador de outra máquina/depois da mesma rede usando o endereço IP do host e o código da sala. O host aguarda o adversário em tempo real.
@@ -52,7 +52,7 @@ O front-end continua 100% puro: o Spring Boot só entrega arquivos estáticos e 
 | Contato entre navios | **Confirmado:** navios podem se tocar (inclusive na diagonal), mas não podem compartilhar casas nem se sobrepor. |
 | Quem começa | **Confirmado:** o **host** dispara primeiro. |
 | Alternância de turno | **Confirmado:** o turno troca **sempre** após um disparo válido (acerto, erro ou afundamento), salvo fim de jogo. |
-| "Fragata" | Tratada como sinônimo genérico de navio; a vitória ocorre ao afundar a frota inteira (5 navios / 16 casas). |
+| Nomes da frota | **Confirmado:** Porta-aviões (5), Encouraçado (4), Destroier (3), Submarino (3) e Barco de patrulha (2); a vitória ocorre ao afundar a frota inteira (5 navios / 17 casas). |
 | Repetição de tiro | Proibida para o mesmo jogador na mesma casa; o servidor rejeita. |
 | Revanche | **Confirmado:** após o fim, jogar de novo na mesma sala; ambos clicam em "Revanche", as frotas são limpas e voltam ao posicionamento. Sem revanche, basta criar uma nova sala. |
 | Extras opcionais | **Confirmado:** som sintetizado (com botão de mudo) e posicionamento aleatório. O posicionamento aleatório é apenas um ponto de partida: o jogador pode mover, girar ou remover qualquer navio antes de confirmar a frota. |
@@ -101,20 +101,20 @@ O front-end continua 100% puro: o Spring Boot só entrega arquivos estáticos e 
 |---|---:|---:|---:|
 | Porta-aviões | 5 | 1 | 5 |
 | Encouraçado | 4 | 1 | 4 |
-| Cruzador | 3 | 1 | 3 |
-| Fragata | 3 | 1 | 3 |
-| Submarino | 1 | 1 | 1 |
-| **Total** | | **5** | **16** |
+| Destroier | 3 | 1 | 3 |
+| Submarino | 3 | 1 | 3 |
+| Barco de patrulha | 2 | 1 | 2 |
+| **Total** | | **5** | **17** |
 
 ### 4.3 Posicionamento
 
 O servidor valida (e o cliente replica para feedback imediato):
 
-1. Exatamente 5 navios, com multiconjunto de comprimentos `{5, 4, 3, 3, 1}`.
+1. Exatamente 5 navios, com multiconjunto de comprimentos `{5, 4, 3, 3, 2}`.
 2. Todas as casas dentro de A1–J10, sem duplicatas dentro do mesmo navio.
-3. Cada navio é uma sequência contígua e reta: todas as casas na mesma linha (horizontal) ou na mesma coluna (vertical); comprimento 1 é sempre válido.
+3. Cada navio é uma sequência contígua e reta: todas as casas na mesma linha (horizontal) ou na mesma coluna (vertical).
 4. Nenhuma casa ocupada por mais de um navio.
-5. Total de 16 casas ocupadas.
+5. Total de 17 casas ocupadas.
 6. Navios não podem ser diagonais; encostar em outro navio é permitido.
 
 A frota é enviada inteira de uma vez (`place_fleet`). Só é aceita uma vez por jogador e apenas na fase `PLACING`. A frota do oponente nunca é enviada antes do fim do jogo (exceto casas de navios já afundados, que já foram todas atingidas).
@@ -125,7 +125,7 @@ A frota é enviada inteira de uma vez (`place_fleet`). Só é aceita uma vez por
 WAITING ──(2º jogador entra)──► PLACING ──(ambos confirmam frota)──► PLAYING
                                                                          │
                                         ┌────────────────────────────────┘
-                                        ▼ (todas as 16 casas atingidas)
+                                        ▼ (todas as 17 casas atingidas)
                                     FINISHED ──(ambos pedem revanche)──► PLACING
 ```
 
@@ -146,7 +146,7 @@ Um disparo válido exige: fase `PLAYING`, jogador da vez, coordenada válida e a
 | Nenhum navio na casa | `MISS` | "ÁGUA! Você errou." (marcação **branca**) | Onda/ripple branco, splash |
 | Casa de navio ainda não afundado | `HIT` | "Você **acertou** um navio de comprimento **N**!" (marcação **vermelha**) | Explosão vermelha, shake |
 | Última casa viva de um navio | `SUNK` | "Você **afundou** um navio de comprimento **N**!" | Casas acendem em sequência, explosão, banner |
-| Todas as 16 casas atingidas | `SUNK` + `gameOver` | "Frota inimiga destruída! Você venceu!" | Overlay de vitória |
+| Todas as 17 casas atingidas | `SUNK` + `gameOver` | "Frota inimiga destruída! Você venceu!" | Overlay de vitória |
 
 - Todo acerto (`HIT` ou `SUNK`) informa `shipLength`.
 - `SUNK` também informa `sunkCells` (todas as casas do navio afundado).
@@ -156,7 +156,7 @@ Um disparo válido exige: fase `PLAYING`, jogador da vez, coordenada válida e a
 
 ### 4.6 Vitória
 
-- Vence quem atingir todas as 16 casas da frota adversária (todos os 5 navios afundados).
+- Vence quem atingir todas as 17 casas da frota adversária (todos os 5 navios afundados).
 - Ao final, ambas as frotas são reveladas e cada jogador recebe estatísticas: tiros, acertos, precisão (`acertos / tiros`) e navios afundados.
 
 ---
@@ -445,7 +445,7 @@ Implementação: classes CSS + Keyframes + Web Animations API; partículas criad
 - Qualquer jogador desconecta durante `PLACING`, `PLAYING` ou `FINISHED` → adversário recebe `opponent_left`; sala removida; cliente mostra overlay.
 - Cliente fecha a aba durante envio do servidor → exceção capturada no handler, desconexão tratada.
 - Sala abandonada (host conectado que nunca recebe convidado) → TTL de 60 min.
-- Partida com muitos tiros: conjuntos/bitsets de casas disparam; operações O(1)/O(16), sem impacto.
+- Partida com muitos tiros: conjuntos/bitsets de casas disparam; operações O(1)/O(17), sem impacto.
 - Servidor reiniciado: todas as salas são perdidas (esperado); clientes recebem desconexão e mostram overlay.
 
 ---
@@ -458,7 +458,7 @@ Implementação: classes CSS + Keyframes + Web Animations API; partículas criad
   - parse/format de todas as coordenadas e rejeição de inválidas (`K1`, `A0`, `A11`, `C07`, vazio, minúsculas normalizadas);
   - frota válida nas duas orientações;
   - rejeições: quantidade errada, comprimentos errados, diagonal, descontínuo, fora do tabuleiro, sobreposição, casa duplicada, célula inválida;
-  - `MISS`/`HIT`/`SUNK`, comprimento nos acertos, `sunkCells`, contagem de 16 casas, vitória ao afundar toda a frota;
+  - `MISS`/`HIT`/`SUNK`, comprimento nos acertos, `sunkCells`, contagem de 17 casas, vitória ao afundar toda a frota;
   - navios encostados são aceitos.
 - **GameRoom / RoomService**:
   - fluxo completo `WAITING → PLACING → PLAYING → FINISHED`;
@@ -483,7 +483,7 @@ Checklist em `README.md`: criar/entrar sala, posicionar com mouse e toque, girar
 3. Posicionamento obedece todas as regras; o servidor rejeita frotas inválidas mesmo que o cliente seja burlado.
 4. Partida alterna turnos, proíbe repetição e tiros fora do turno; host começa.
 5. Resultados aparecem nas duas telas em tempo real, com marcação branca (erro) ou vermelha (acerto), comprimento do navio e aviso de afundamento.
-6. Vitória ocorre ao atingir as 16 casas / afundar os 5 navios; overlay e revelação das frotas funcionam; revanche funciona.
+6. Vitória ocorre ao atingir as 17 casas / afundar os 5 navios; overlay e revelação das frotas funcionam; revanche funciona.
 7. Visual neon/esfumaçado com animações de erro, acerto, afundamento e fim de jogo; layout responsivo; sem recursos externos.
 8. Funciona entre duas máquinas na mesma LAN após o host iniciar o JAR, sem internet no cliente e sem instalar nada no adversário além do navegador.
 

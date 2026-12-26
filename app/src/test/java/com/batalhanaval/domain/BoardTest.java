@@ -74,7 +74,7 @@ class BoardTest {
         for (int i = 0; i < cells.size(); i++) {
             last = board.fireAt(Coord.parse(cells.get(i)));
             if (i < cells.size() - 1) {
-                assertThat(last.gameOver()).as("jogo não deve acabar antes da 16ª casa").isFalse();
+                assertThat(last.gameOver()).as("jogo não deve acabar antes da 17ª casa").isFalse();
             }
         }
 

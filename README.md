@@ -2,7 +2,7 @@
 
 Jogo clássico de **Batalha Naval para 2 jogadores** em rede local (LAN), com partidas em tempo real via **WebSocket**, backend em **Java 21 + Spring Boot 4.2.1** e front-end em **HTML + CSS + JavaScript puro** (ES Modules nativos, sem frameworks, sem bibliotecas, sem CDN e sem fontes externas).
 
-O host executa o servidor, cria uma sala e compartilha o código ou o link de convite; o adversário entra pelo navegador na mesma rede. Cada jogador posiciona sua frota de 5 navios (16 casas) em um tabuleiro 10×10 e, na partida, alterna tiros com o adversário até afundar toda a frota inimiga. A interface tem visual de console naval tático com neon e névoa, animações para erro/acerto/afundamento, som sintetizado e layout responsivo.
+O host executa o servidor, cria uma sala e compartilha o código ou o link de convite; o adversário entra pelo navegador na mesma rede. Cada jogador posiciona sua frota de 5 navios (17 casas) em um tabuleiro 10×10 e, na partida, alterna tiros com o adversário até afundar toda a frota inimiga. A interface tem visual de console naval tático com neon e névoa, animações para erro/acerto/afundamento, som sintetizado e layout responsivo.
 
 ---
 
@@ -160,7 +160,7 @@ Nesse modo o Spring serve `front/` diretamente (alterações em HTML/CSS/JS apar
    - Gire o navio selecionado com **`R`**, com o botão **⟳ Girar** ou com **botão direito** na grade.
    - Navios já posicionados podem ser arrastados para outra casa, ter a orientação girada, ser removidos pelo botão da doca, por **`Delete`/`Backspace`**, ou selecionados e movidos por clique. **`Esc`** cancela a seleção.
    - **🎲 Aleatório** distribui os 5 navios em um layout válido como sugestão — tudo continua editável (mover, girar, remover, limpar) antes de confirmar.
-   - **✕ Limpar** remove todos os navios. **Confirmar frota** só habilita com os 5 navios posicionados (16 casas válidas).
+   - **✕ Limpar** remove todos os navios. **Confirmar frota** só habilita com os 5 navios posicionados (17 casas válidas).
    - Após confirmar, a grade é bloqueada e aparece "Frota confirmada. Aguardando adversário…". Quando ambos confirmam, a partida começa com **o host disparando primeiro**.
 4. **Partida**:
    - A **grade superior** é a de ataque (frota inimiga): mostra apenas os seus tiros. Ela só é interativa na sua vez.
@@ -168,14 +168,14 @@ Nesse modo o Spring serve `front/` diretamente (alterações em HTML/CSS/JS apar
    - Clique em uma casa da grade de ataque para disparar (ou use as setas do teclado e `Enter`). O turno **sempre alterna** após um tiro válido, inclusive em acerto/afundamento.
    - Resultado nas duas telas: **erro/água** = marcação branco-gelo (`✕ ÁGUA`); **acerto** = marca vermelha/laranja (`✸ ACERTO`) e mensagem com o **comprimento** do navio; **afundado** = casas em âmbar/laranja (`✹ AFUND.`), animação em sequência e aviso "afundou um navio de comprimento N", com as casas do navio.
    - Os navios inimigos só são revelados nas casas atingidas/afundadas (e a frota inteira no fim de jogo).
-5. **Fim de jogo**: vence quem afundar os 5 navios / atingir as 16 casas da frota adversária. O overlay mostra vitória/derrota, estatísticas (precisão, tiros, acertos, navios afundados, tiros/precisão do adversário) e as frotas reveladas.
+5. **Fim de jogo**: vence quem afundar os 5 navios / atingir as 17 casas da frota adversária. O overlay mostra vitória/derrota, estatísticas (precisão, tiros, acertos, navios afundados, tiros/precisão do adversário) e as frotas reveladas.
 6. **Revanche**: na mesma sala, cada jogador clica em **⚔ Revanche**. Se um clicar primeiro, o outro vê "O adversário quer revanche!"; quando os dois clicam, os tabuleiros são limpos, ambos voltam ao posicionamento e o host começa a nova partida. Também é possível sair para o lobby e criar outra sala.
 7. **Desistir / sair**: o botão **Desistir** no topo encerra a sala e avisa o adversário. Se o outro jogador desconectar, aparece o overlay "O adversário saiu da partida" com **Voltar ao lobby**.
 
 ### Regras resumidas
 
 - Tabuleiro 10×10: colunas **A–J**, linhas **1–10**; coordenada canônica letra maiúscula + número (ex.: `C7`, `J10`).
-- Frota: **Porta-aviões** (5), **Encouraçado** (4), **Cruzador** (3), **Fragata** (3), **Submarino** (1) — total **16 casas**.
+- Frota: **Porta-aviões** (5), **Encouraçado** (4), **Destroier** (3), **Submarino** (3), **Barco de patrulha** (2) — total **17 casas**.
 - Cada navio é uma sequência contígua em linha (horizontal) ou coluna (vertical). Navios **podem encostar** (inclusive na diagonal), mas **não podem se sobrepor**.
 - Não é permitido repetir uma coordenada já disparada pelo mesmo jogador. Tiros fora do turno ou em fases erradas são rejeitados pelo servidor.
 - O **servidor é a única fonte da verdade**: valida frotas, turnos, repetição, resultados e vitória.
@@ -239,7 +239,7 @@ Suíte atual: **60 testes**, todos verdes (`0 failures`, `0 errors`).
 |---|---:|---|
 | `domain.CoordTest` | 5 | parse/format de coordenadas, normalização de maiúsculas, rejeição de inválidas (`K1`, `A0`, `A11`, `C07`, vazio) |
 | `domain.FleetValidatorTest` | 12 | frota válida H/V, quantidade/comprimentos errados, diagonal, descontínuo, fora do tabuleiro, sobreposição, casa duplicada, contato permitido |
-| `domain.BoardTest` | 6 | `MISS`/`HIT`/`SUNK`, comprimento nos acertos, `sunkCells`, 16 casas, vitória ao afundar a frota |
+| `domain.BoardTest` | 6 | `MISS`/`HIT`/`SUNK`, comprimento nos acertos, `sunkCells`, 17 casas, vitória ao afundar a frota |
 | `game.GameRoomTest` | 19 | fases `WAITING → PLACING → PLAYING → FINISHED`, host começa, alternância sempre após tiro válido, tiro fora do turno/repetido/coordenada inválida, frota imutável após confirmação, revanche, desconexão, vazamento de frota |
 | `game.RoomServiceTest` | 14 | criação/entrada em salas, código de 4 caracteres, sala cheia/inexistente, `ALREADY_IN_ROOM`, desconexão remove a sala e notifica, sessão restante pode criar/entrar em outra sala, limpeza por TTL |
 | `web.GameWebSocketIntegrationTest` | 4 | aplicação real em porta aleatória com dois clientes WebSocket (`java.net.http.WebSocket`): fluxo completo até o fim, erros de sala inexistente/terceiro jogador/fora do turno, ausência de vazamento da frota, entrega de `/` com "BATALHA NAVAL" e `/api/lan-info` |
@@ -286,12 +286,18 @@ Formatos auxiliares:
 
 ```json
 // fleetConfig (itens)
-[{ "name": "Porta-aviões", "length": 5, "quantity": 1 }, ...]
+[
+  { "name": "Porta-aviões", "length": 5, "quantity": 1 },
+  { "name": "Encouraçado", "length": 4, "quantity": 1 },
+  { "name": "Destroier", "length": 3, "quantity": 1 },
+  { "name": "Submarino", "length": 3, "quantity": 1 },
+  { "name": "Barco de patrulha", "length": 2, "quantity": 1 }
+]
 
 // stats em game_over
 {
-  "yourShots": 16, "yourHits": 16, "yourAccuracy": 1.0,
-  "opponentShots": 15, "opponentHits": 0, "opponentAccuracy": 0.0,
+  "yourShots": 17, "yourHits": 17, "yourAccuracy": 1.0,
+  "opponentShots": 16, "opponentHits": 0, "opponentAccuracy": 0.0,
   "shipsSunk": 5
 }
 ```
@@ -370,7 +376,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
 ## Extras implementados
 
 - **Som sintetizado** (Web Audio API) para cliques, confirmação, erro, água, acerto, afundamento, vitória e derrota, sem arquivos de áudio; botão de **mudo** no topo com preferência salva em `localStorage`. O áudio só é desbloqueado após o primeiro gesto do usuário, conforme política dos navegadores.
-- **Posicionamento aleatório editável**: gera sempre um layout válido (5 navios, 16 casas, sem sobreposição), que pode ser movido, girado, removido ou limpo antes de confirmar.
+- **Posicionamento aleatório editável**: gera sempre um layout válido (5 navios, 17 casas, sem sobreposição), que pode ser movido, girado, removido ou limpo antes de confirmar.
 - **Link de convite LAN** com detecção de IP via `/api/lan-info`, botões de copiar código e link (com fallback de cópia quando `navigator.clipboard` não está disponível em HTTP na LAN) e preenchimento automático via `?sala=`.
 - **Revanche na mesma sala** com aviso de pendência para o adversário e botão "Aguardando adversário…".
 - **Radar/sonar decorativo** no painel HUD, silhuetas de navios com proa/popa desenhadas em CSS (segmentos por casa), animações de erro (onda/ripple branco), acerto (explosão/partículas + shake), afundamento (casas em sequência + banner), troca de turno (banner) e fim de jogo (overlay com raios e entrada animada).
@@ -386,7 +392,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
   - lobby: estado online, botão de som (alterna mudo), erro de sala inexistente, criação de sala, código, link de convite e dica LAN, entrada via `?sala=` com prefill e URL limpa;
   - posicionamento: rotação com `R`, prévia válida/inválida, arrastar da doca para a grade, botão direito para girar, posicionamento manual dos 5 navios, aleatório, limpar (desabilita confirmação), retirar e recolocar navio;
   - confirmação de ambos, início da partida, host começa, host pode atirar e convidado não pode fora do turno, ausência de silhuetas inimigas na grade de ataque;
-  - acerto no porta-aviões (mensagem com comprimento 5 nas duas telas), erro do convidado em água, alternância de turno, afundamento dos navios de comprimentos 5, 4, 3 e 3 com banners/logs, vitória/derrota com estatísticas (16 tiros, 16 acertos, 100%, 5/5; adversário 15 tiros, 0%, 0/5) e frotas reveladas;
+  - acerto no porta-aviões (mensagem com comprimento 5 nas duas telas), erro do convidado em água, alternância de turno, afundamento dos navios de comprimentos 5, 4, 3, 3 e 2 com banners/logs, vitória/derrota com estatísticas (17 tiros, 17 acertos, 100%, 5/5; adversário 16 tiros, 0%, 0/5) e frotas reveladas;
   - revanche: host pede, convidado vê aviso, ambos voltam ao posicionamento com tabuleiros limpos, nova partida inicia com host começando e HUD zerado;
   - desconexão do convidado: overlay de adversário ausente no host, retorno ao lobby e criação de nova sala na mesma sessão;
   - inspeção visual desktop (1400×1050) e mobile (≈500 px de largura) de lobby, posicionamento, prévia, frota confirmada, partida com acertos/afundamentos e overlay de fim de jogo.
@@ -413,7 +419,7 @@ Execute preferencialmente com **duas abas/janelas** (mesma máquina) e depois co
 - [ ] Ver prévia verde/ciano em posição válida e vermelha em posição inválida (sobreposição ou fora do tabuleiro); tentar sobrepor navios e confirmar que não é aceito.
 - [ ] Encostar navios (inclusive na diagonal) e confirmar que é permitido.
 - [ ] Mover um navio já posicionado, removê-lo pelo botão da doca e por `Delete`, usar **✕ Limpar**.
-- [ ] **Confirmar frota** só habilita com os 5 navios / 16 casas; confirmar e ver a grade bloqueada + "Aguardando adversário…".
+- [ ] **Confirmar frota** só habilita com os 5 navios / 17 casas; confirmar e ver a grade bloqueada + "Aguardando adversário…".
 - [ ] Testar **🎲 Aleatório**: 5 navios em posições válidas e ainda editáveis antes de confirmar.
 - [ ] Confirmar no servidor que frotas inválidas são rejeitadas (opcionalmente via DevTools ou teste de integração já coberto).
 
@@ -426,7 +432,7 @@ Execute preferencialmente com **duas abas/janelas** (mesma máquina) e depois co
 - [ ] Confirmar que a grade de ataque não mostra silhuetas de navios não atingidos (inspecionar visualmente e no DOM).
 - [ ] Confirmar que a grade inferior mostra sua frota em ciano e as marcas dos tiros recebidos (água branca, acerto laranja, afundado âmbar).
 - [ ] Verificar HUD: precisão, navios afundados X/5, tiros e acertos atualizam em tempo real; log de comunicações registra os eventos.
-- [ ] Afundar os 5 navios / 16 casas: overlay de vitória para quem venceu e de derrota para o outro, com estatísticas corretas, frotas reveladas nas duas grades e foco no botão **Revanche**.
+- [ ] Afundar os 5 navios / 17 casas: overlay de vitória para quem venceu e de derrota para o outro, com estatísticas corretas, frotas reveladas nas duas grades e foco no botão **Revanche**.
 
 ### Revanche, saída e erros
 - [ ] Um jogador clica em **Revanche**: botão fica "Aguardando adversário…", o outro vê "O adversário quer revanche!".

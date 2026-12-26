@@ -54,7 +54,15 @@ class GameRoomTest {
                 .containsEntry("roomCode", "ABCD");
         assertThat(events.stream().filter(e -> type(e).equals("placement_started"))).hasSize(2);
         Map<String, Object> placement = eventFor(events, HOST, "placement_started").payload();
-        assertThat((List<?>) placement.get("fleetConfig")).hasSize(5);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> fleetConfig = (List<Map<String, Object>>) placement.get("fleetConfig");
+        assertThat(fleetConfig).hasSize(5);
+        assertThat(fleetConfig).extracting(ship -> ship.get("name"))
+                .containsExactly("Porta-aviões", "Encouraçado", "Destroier", "Submarino", "Barco de patrulha");
+        assertThat(fleetConfig).extracting(ship -> ship.get("length"))
+                .containsExactly(5, 4, 3, 3, 2);
+        assertThat(fleetConfig).extracting(ship -> ship.get("quantity"))
+                .containsExactly(1, 1, 1, 1, 1);
 
         List<GameEvent> thirdEvents = room.join(THIRD);
         assertThat(room.playerCount()).isEqualTo(2);
@@ -98,7 +106,7 @@ class GameRoomTest {
                 ship(4, "A1", "A2", "A3", "A4"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
 
         List<GameEvent> rejected = room.placeFleet(HOST, overlapping);
@@ -247,8 +255,8 @@ class GameRoomTest {
         List<GameEvent> lastHostEvents = List.of();
         List<GameEvent> lastGuestEvents = List.of();
 
-        assertThat(targetCells).hasSize(16);
-        assertThat(guestWater.size()).isGreaterThanOrEqualTo(15);
+        assertThat(targetCells).hasSize(17);
+        assertThat(guestWater.size()).isGreaterThanOrEqualTo(16);
 
         for (int i = 0; i < targetCells.size(); i++) {
             lastHostEvents = room.fire(HOST, targetCells.get(i));
@@ -277,10 +285,10 @@ class GameRoomTest {
         assertThat((List<?>) hostOver.payload().get("opponentFleet")).hasSize(5);
         @SuppressWarnings("unchecked")
         Map<String, Object> hostStats = (Map<String, Object>) hostOver.payload().get("stats");
-        assertThat(hostStats).containsEntry("yourShots", 16)
-                .containsEntry("yourHits", 16)
+        assertThat(hostStats).containsEntry("yourShots", 17)
+                .containsEntry("yourHits", 17)
                 .containsEntry("yourAccuracy", 1.0)
-                .containsEntry("opponentShots", 15)
+                .containsEntry("opponentShots", 16)
                 .containsEntry("opponentHits", 0)
                 .containsEntry("opponentAccuracy", 0.0)
                 .containsEntry("shipsSunk", 5);
@@ -289,10 +297,10 @@ class GameRoomTest {
         assertThat(guestOver.payload()).containsEntry("winner", "opponent");
         @SuppressWarnings("unchecked")
         Map<String, Object> guestStats = (Map<String, Object>) guestOver.payload().get("stats");
-        assertThat(guestStats).containsEntry("yourShots", 15)
+        assertThat(guestStats).containsEntry("yourShots", 16)
                 .containsEntry("yourHits", 0)
-                .containsEntry("opponentShots", 16)
-                .containsEntry("opponentHits", 16)
+                .containsEntry("opponentShots", 17)
+                .containsEntry("opponentHits", 17)
                 .containsEntry("shipsSunk", 0);
 
         List<?> revealedGuestFleet = (List<?>) hostOver.payload().get("opponentFleet");
@@ -304,6 +312,14 @@ class GameRoomTest {
                 .containsEntry("sunk", true);
         assertThat(strings(carrier.get("cells")))
                 .containsExactly("A10", "B10", "C10", "D10", "E10");
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> patrolBoat = (Map<String, Object>) revealedGuestFleet.get(4);
+        assertThat(patrolBoat).containsEntry("name", "Barco de patrulha")
+                .containsEntry("length", 2)
+                .containsEntry("sunk", true);
+        assertThat(strings(patrolBoat.get("cells")))
+                .containsExactly("J1", "J2");
 
         // Depois do fim, tiros e posicionamento são rejeitados.
         assertError(room.fire(GUEST, "A2"), GUEST, "INVALID_PHASE");

@@ -105,7 +105,7 @@ class GameWebSocketIntegrationTest {
                 TestFleets.ship(4, "A3", "B3", "C3", "D3"),
                 TestFleets.ship(3, "F1", "F2", "F3"),
                 TestFleets.ship(3, "H5", "H6", "H7"),
-                TestFleets.ship(1, "J10"))));
+                TestFleets.ship(2, "J9", "J10"))));
         send(host, invalidFleet);
         assertThat(host.next("error").get("code").asString()).isEqualTo("INVALID_FLEET");
 
@@ -172,9 +172,9 @@ class GameWebSocketIntegrationTest {
         assertThat(guestOver.get("winner").asString()).isEqualTo("opponent");
         assertThat(hostOver.get("yourFleet").size()).isEqualTo(5);
         assertThat(hostOver.get("opponentFleet").size()).isEqualTo(5);
-        assertThat(hostOver.get("stats").get("yourShots").asInt()).isEqualTo(16);
-        assertThat(hostOver.get("stats").get("yourHits").asInt()).isEqualTo(16);
-        assertThat(hostOver.get("stats").get("opponentShots").asInt()).isEqualTo(15);
+        assertThat(hostOver.get("stats").get("yourShots").asInt()).isEqualTo(17);
+        assertThat(hostOver.get("stats").get("yourHits").asInt()).isEqualTo(17);
+        assertThat(hostOver.get("stats").get("opponentShots").asInt()).isEqualTo(16);
         assertThat(hostOver.get("stats").get("shipsSunk").asInt()).isEqualTo(5);
 
         // Revanche: primeiro pedido fica pendente, segundo inicia nova fase de posicionamento.

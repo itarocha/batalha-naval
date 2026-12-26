@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * Frotas fixas usadas nos testes.
  *
- * Frota do host: A1-E1 (5), A3-D3 (4), F1-F3 (3), H5-H7 (3), J10 (1).
- * Frota do convidado: A10-E10 (5), A5-A8 (4), C5-C7 (3), E5-G5 (3), J1 (1).
+ * Frota do host: A1-E1 (5), A3-D3 (4), F1-F3 (3), H5-H7 (3), J9-J10 (2).
+ * Frota do convidado: A10-E10 (5), A5-A8 (4), C5-C7 (3), E5-G5 (3), J1-J2 (2).
  */
 public final class TestFleets {
 
@@ -31,7 +31,7 @@ public final class TestFleets {
                 ship(4, "A3", "B3", "C3", "D3"),
                 ship(3, "F1", "F2", "F3"),
                 ship(3, "H5", "H6", "H7"),
-                ship(1, "J10")
+                ship(2, "J9", "J10")
         );
     }
 
@@ -41,7 +41,7 @@ public final class TestFleets {
                 ship(4, "A5", "A6", "A7", "A8"),
                 ship(3, "C5", "C6", "C7"),
                 ship(3, "E5", "F5", "G5"),
-                ship(1, "J1")
+                ship(2, "J1", "J2")
         );
     }
 
@@ -52,7 +52,7 @@ public final class TestFleets {
                 "A5", "A6", "A7", "A8",
                 "C5", "C6", "C7",
                 "E5", "F5", "G5",
-                "J1"
+                "J1", "J2"
         );
     }
 
@@ -62,7 +62,8 @@ public final class TestFleets {
                 "A2", "B2", "C2", "D2", "E2",
                 "G1", "G2", "G3",
                 "H1", "H2",
-                "I1", "I2", "I3", "I4", "I5"
+                "I1", "I2", "I3", "I4", "I5",
+                "E3"
         );
     }
 }

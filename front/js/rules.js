@@ -8,12 +8,19 @@ export const BOARD_SIZE = 10;
 export const FLEET_SPEC = [
   { name: 'Porta-aviões', length: 5, quantity: 1 },
   { name: 'Encouraçado', length: 4, quantity: 1 },
-  { name: 'Cruzador', length: 3, quantity: 1 },
-  { name: 'Fragata', length: 3, quantity: 1 },
-  { name: 'Submarino', length: 1, quantity: 1 }
+  { name: 'Destroier', length: 3, quantity: 1 },
+  { name: 'Submarino', length: 3, quantity: 1 },
+  { name: 'Barco de patrulha', length: 2, quantity: 1 }
 ];
 
-export const REQUIRED_LENGTHS = [1, 3, 3, 4, 5];
+export const TOTAL_SHIPS = FLEET_SPEC.reduce((sum, spec) => sum + (spec.quantity ?? 1), 0);
+export const TOTAL_CELLS = FLEET_SPEC.reduce(
+  (sum, spec) => sum + spec.length * (spec.quantity ?? 1),
+  0
+);
+export const REQUIRED_LENGTHS = FLEET_SPEC
+  .flatMap((spec) => Array.from({ length: spec.quantity ?? 1 }, () => spec.length))
+  .sort((a, b) => a - b);
 
 export function toCoord(col, row) {
   return `${COLUMNS[col]}${row + 1}`;
@@ -84,7 +91,7 @@ export function shipAtCell(ships, coord) {
 }
 
 export function allShipsPlaced(ships) {
-  return ships.length === 5 && ships.every((ship) => ship.cells && ship.cells.length === ship.length);
+  return ships.length === TOTAL_SHIPS && ships.every((ship) => ship.cells && ship.cells.length === ship.length);
 }
 
 function isStraightContiguous(cells, length) {
@@ -107,12 +114,12 @@ function isStraightContiguous(cells, length) {
  * Validação local espelhando as regras do servidor.
  */
 export function validateFleet(ships) {
-  if (!ships || ships.length !== 5) {
-    return { valid: false, message: 'A frota deve ter exatamente 5 navios.' };
+  if (!ships || ships.length !== TOTAL_SHIPS) {
+    return { valid: false, message: `A frota deve ter exatamente ${TOTAL_SHIPS} navios.` };
   }
   const lengths = ships.map((ship) => ship.length).sort((a, b) => a - b);
   if (lengths.join(',') !== REQUIRED_LENGTHS.join(',')) {
-    return { valid: false, message: 'A frota deve conter 1 navio de 5, 1 de 4, 2 de 3 e 1 de 1 casa.' };
+    return { valid: false, message: 'A frota deve conter 1 navio de 5, 1 de 4, 2 de 3 e 1 de 2 casas.' };
   }
   if (!allShipsPlaced(ships)) {
     return { valid: false, message: 'Posicione todos os navios antes de confirmar.' };
