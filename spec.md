@@ -363,7 +363,7 @@ Idioma: **pt-BR**. Quatro estados de tela, todos numa única página:
 
 ### 7.3 Partida
 
-Layout principal (desktop amplo, a partir de 1400×900, incluindo 1920×1080): duas grades lado a lado (ataque à esquerda e própria frota à direita) + HUD em faixa inferior estilo console naval (status, estatísticas HUD, radar decorativo e log), sem rolagem vertical. Em larguras menores, as grades voltam a ficar empilhadas com o painel lateral; mobile: tudo em coluna única com rolagem vertical suave. A tela de posicionamento também é compactada no desktop amplo para caber em uma única tela.
+Layout principal (desktop, largura a partir de 1024 px, incluindo 1280×720, 1366×768, 1536×864 e 1920×1080): duas grades lado a lado (ataque à esquerda e própria frota à direita) + HUD em faixa inferior estilo console naval (status, estatísticas HUD, radar decorativo e log), com dimensões adaptadas à altura da janela (`100dvh`) e sem rolagem vertical. Em alturas menores o HUD é compactado e o radar decorativo é ocultado. Em larguras menores que 1024 px, as grades voltam a ficar empilhadas com o painel lateral; mobile: tudo em coluna única com rolagem vertical suave. A tela de posicionamento também é compactada no desktop para caber em uma única tela.
 
 - **Cabeçalho**: logo/nome, código da sala, indicador de turno ("Sua vez" / "Vez do adversário") com cor e pulso, e cartões HUD de estatísticas (ex.: "Precisão", "Navios inimigos restantes X/5", "Tiros") com dados reais da partida — nunca valores fictícios como um "win rate" fixo.
 - **Grade de ataque — Frota inimiga**:
@@ -384,7 +384,7 @@ Layout principal (desktop amplo, a partir de 1400×900, incluindo 1920×1080): d
 ### 7.4 Responsividade e acessibilidade
 
 - Grades dimensionadas com CSS (`clamp`, `aspect-ratio`, grid), sem overflow horizontal; alvos de toque confortáveis.
-- Em desktops amplos (a partir de 1400×900, incluindo 1920×1080), partida e posicionamento cabem em uma única tela sem rolagem vertical; abaixo disso, o layout anterior com rolagem é preservado.
+- Em desktops (largura a partir de 1024 px, do 1280×720 ao 1920×1080, inclusive com zoom/escala), partida e posicionamento cabem em uma única tela sem rolagem vertical; abaixo disso, o layout anterior com rolagem é preservado.
 - Estados diferenciados por **cor + símbolo + texto** (não depender só de cor): ex. `·` intocado, `✕` erro, `✸` acerto, `☠`/`✹` afundado.
 - Células da grade de ataque acessíveis por teclado (botões/grade com foco visível) quando interativas.
 - `aria-live` para mensagens; foco gerenciado nos overlays.
@@ -404,7 +404,7 @@ Layout principal (desktop amplo, a partir de 1400×900, incluindo 1920×1080): d
 - acertos/afundamentos em **laranja e vermelho incandescentes**, com explosão/chamas estilizadas; erros em **branco-gelo**;
 - **HUD** com molduras de canto, tipografia condensada em maiúsculas, radar/sonar e cartões de estatísticas.
 
-A referência serve só de direção estética: nenhum arquivo, logo ou imagem dela será usado no jogo. O layout terá as duas grades exigidas (ataque e frota/jogadas do adversário; lado a lado no desktop amplo e empilhadas em telas menores), e não a grade única da imagem.
+A referência serve só de direção estética: nenhum arquivo, logo ou imagem dela será usado no jogo. O layout terá as duas grades exigidas (ataque e frota/jogadas do adversário; lado a lado no desktop e empilhadas em telas menores), e não a grade única da imagem.
 
 - **Fundo:** azul-marinho `#04111f` → `#071d2e`, com névoa azul-petróleo animada por camadas desfocadas (CSS puro), vinheta escura, brilho de consoles ao fundo e linhas de varredura sutis.
 - **Paleta (variáveis CSS):**

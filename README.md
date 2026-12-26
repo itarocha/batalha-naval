@@ -364,7 +364,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
 ## Acessibilidade e responsividade
 
 - Layout em grid que colapsa para coluna única em telas menores; grades 10×10 dimensionadas com CSS (`clamp`, `aspect-ratio`, `minmax(0, 1fr)`) sem overflow horizontal; suporte a toque (Pointer Events) e área de toque adequada.
-- Em desktops amplos (a partir de 1400×900, incluindo 1920×1080), a partida mostra as duas grades lado a lado e o HUD em uma faixa inferior, sem rolagem vertical; o posicionamento também é compactado para caber em uma única tela.
+- Em desktops (largura a partir de 1024 px, do 1280×720 ao 1920×1080, inclusive com zoom/escala do navegador), a partida mostra as duas grades lado a lado e o HUD em uma faixa inferior, com tamanho adaptado à altura da janela (`100dvh`) para caber em uma única tela sem rolagem vertical; o posicionamento também é compactado para caber em uma única tela. Em alturas menores o HUD é compactado e o radar decorativo é ocultado.
 - Estados das células diferenciados por **cor + símbolo + texto**: intocada (`·` e rótulo acessível "não atingida"), água (`✕` + `ÁGUA` quando há espaço), acerto (`✸` + `ACERTO`), afundado (`✹` + `AFUND.`). Em telas pequenas os símbolos continuam visíveis e o texto completo permanece em `aria-label`.
 - Células são botões com `aria-label` descritivo e atualizado a cada estado; grade de ataque navegável por setas com foco visível; `role="grid"` com rótulos A–J e 1–10.
 - Regiões `aria-live` (`polite`/`assertive`) para anúncios, último evento, log, toasts e overlay de fim de jogo; foco é movido para o botão **Revanche** ao abrir o overlay de fim de jogo e para **Voltar ao lobby** no overlay de adversário ausente.
@@ -396,7 +396,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
   - acerto no porta-aviões (mensagem com comprimento 5 nas duas telas), erro do convidado em água, alternância de turno, afundamento dos navios de comprimentos 5, 4, 3, 3 e 2 com banners/logs, vitória/derrota com estatísticas (17 tiros, 17 acertos, 100%, 5/5; adversário 16 tiros, 0%, 0/5) e frotas reveladas;
   - revanche: host pede, convidado vê aviso, ambos voltam ao posicionamento com tabuleiros limpos, nova partida inicia com host começando e HUD zerado;
   - desconexão do convidado: overlay de adversário ausente no host, retorno ao lobby e criação de nova sala na mesma sessão;
-  - inspeção visual desktop (1400×1050) e mobile (≈500 px de largura) de lobby, posicionamento, prévia, frota confirmada, partida com acertos/afundamentos e overlay de fim de jogo.
+  - inspeção visual desktop (1920×1080, 1536×864, 1366×768 e 1280×720) e mobile (≈500 px de largura) de lobby, posicionamento, prévia, frota confirmada, partida com acertos/afundamentos e overlay de fim de jogo, verificando grades lado a lado e ausência de rolagem vertical no desktop.
 - Cópia do front em `front/` sem referências externas (sem CDN, fontes, imagens ou bibliotecas).
 
 ---
