@@ -366,8 +366,8 @@ export class GameController {
     this.els.goOppShots.textContent = String(stats.opponentShots ?? 0);
     this.els.goOppAccuracy.textContent = formatPercent(stats.opponentAccuracy);
     this.els.gameoverFleetsNote.textContent = won
-      ? 'A frota inimiga foi totalmente revelada na grade superior; a sua frota permanece na grade inferior.'
-      : 'As duas frotas foram reveladas: veja os navios restantes do adversário na grade superior.';
+      ? 'A frota inimiga foi totalmente revelada na grade de ataque; a sua frota permanece na sua grade.'
+      : 'As duas frotas foram reveladas: veja os navios restantes do adversário na grade de ataque.';
 
     this.rematchYou = false;
     this.rematchOpponent = false;

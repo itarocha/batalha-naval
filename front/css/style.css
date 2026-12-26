@@ -932,6 +932,67 @@ body.is-dragging-ship { cursor: grabbing; user-select: none; -webkit-user-select
 .overlay-actions .btn { min-width: 10.5rem; }
 .overlay-card .btn-ghost { color: #c8deec; }
 
+/* --------------------- Desktop amplo (ex.: 1920×1080) --------------------- */
+@media (min-width: 1400px) and (min-height: 900px) {
+  .app-shell { width: min(1640px, 100%); padding: 0.75rem 1.5rem 0.875rem; }
+
+  /* Partida: grades lado a lado e HUD em faixa inferior, sem rolagem */
+  .game-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1rem; align-items: start; }
+  .boards-column { display: contents; }
+  .game-screen .board { max-width: min(600px, calc(100dvh - 360px)); }
+  .game-layout .board-panel { padding: 0.625rem 0.875rem 0.5rem; }
+  .game-screen .panel-head { margin-bottom: 0.375rem; align-items: center; }
+  .game-screen .board-legend { margin-top: 0.3125rem; font-size: 0.58rem; gap: 0.2rem 0.65rem; }
+  .hud-column {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1.25fr);
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .hud-column .status-panel,
+  .hud-column .stats-panel,
+  .hud-column .log-panel { padding: 0.625rem 0.875rem; }
+  .status-panel { display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center; gap: 0.5rem; }
+  .status-panel > .panel-kicker { grid-column: 1 / -1; margin-bottom: 0; }
+  .status-panel .radar-decor { width: 76px; margin: 0 auto; }
+  .status-panel .turn-card { margin: 0; padding: 0.55rem 0.65rem; }
+  .status-panel .turn-card p { font-size: 0.68rem; }
+  .stats-panel .panel-kicker { margin-bottom: 0.3rem; }
+  .stats-panel .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0; }
+  .stats-panel .stat-card { padding: 0.42rem 0.5rem; }
+  .stats-panel .stat-value { font-size: 1.2rem; }
+  .stats-panel .stat-hint { font-size: 0.56rem; }
+  .log-panel .panel-head { margin-bottom: 0.25rem; }
+  .log-panel .last-message { min-height: 0; margin-bottom: 0.3rem; padding: 0.4rem 0.55rem; font-size: 0.74rem; }
+  .log-panel .log-list { max-height: 68px; }
+
+  /* Posicionamento compacto para caber em uma tela */
+  #screen-placement .screen-head { max-width: 1500px; margin: 0 auto 0.625rem; align-items: center; }
+  #screen-placement .screen-title { margin-bottom: 0.125rem; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+  #screen-placement .screen-sub { font-size: 0.82rem; line-height: 1.4; }
+  .placement-layout { max-width: 1500px; margin-inline: auto; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); gap: 0.875rem; }
+  #placement-board .board { max-width: min(570px, calc(100dvh - 420px)); }
+  .placement-layout .hud-panel { padding: 0.875rem 1rem; }
+  .placement-side { gap: 0.75rem; }
+  .placement-layout .panel-head { margin-bottom: 0.55rem; }
+  .dock-panel .panel-head { margin-bottom: 0.35rem; }
+  .dock-help { margin-bottom: 0.5rem; font-size: 0.78rem; line-height: 1.4; }
+  .ship-dock { gap: 0.35rem; }
+  .dock-ship-btn { padding: 0.42rem 0.55rem; }
+  .mini-ship { width: 48px; height: 26px; }
+  .dock-info strong { font-size: 0.84rem; }
+  .dock-info small { font-size: 0.58rem; }
+  .dock-state { font-size: 0.58rem; }
+  .dock-remove { width: 2.1rem; }
+  .dock-actions { margin-top: 0.55rem; }
+  .placement-status { min-height: 2.2em; margin-top: 0.55rem; padding: 0.4rem 0.6rem; font-size: 0.78rem; }
+  #btn-confirm-fleet { margin-top: 0.55rem; }
+  .placement-confirmed { margin-top: 0.55rem; padding: 0.55rem 0.75rem; font-size: 0.8rem; }
+  .tips-panel h2 { margin-bottom: 0.4rem; font-size: 0.92rem; }
+  .check-list { gap: 0.3rem; font-size: 0.76rem; line-height: 1.35; }
+}
+
 /* ------------------------------ Responsivo ------------------------------ */
 @media (max-width: 1040px) {
   .game-layout { grid-template-columns: 1fr; }

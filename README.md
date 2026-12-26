@@ -163,8 +163,8 @@ Nesse modo o Spring serve `front/` diretamente (alterações em HTML/CSS/JS apar
    - **✕ Limpar** remove todos os navios. **Confirmar frota** só habilita com os 5 navios posicionados (17 casas válidas).
    - Após confirmar, a grade é bloqueada e aparece "Frota confirmada. Aguardando adversário…". Quando ambos confirmam, a partida começa com **o host disparando primeiro**.
 4. **Partida**:
-   - A **grade superior** é a de ataque (frota inimiga): mostra apenas os seus tiros. Ela só é interativa na sua vez.
-   - A **grade inferior** é a sua frota: mostra os navios em ciano e os tiros recebidos do adversário; é somente leitura.
+   - A **grade de ataque** (frota inimiga) fica à esquerda no desktop: mostra apenas os seus tiros. Ela só é interativa na sua vez.
+   - A **sua grade** (minha frota) fica à direita no desktop: mostra os navios em ciano e os tiros recebidos do adversário; é somente leitura. Em telas menores, as duas grades voltam a ficar empilhadas.
    - Clique em uma casa da grade de ataque para disparar (ou use as setas do teclado e `Enter`). O turno **sempre alterna** após um tiro válido, inclusive em acerto/afundamento.
    - Resultado nas duas telas: **erro/água** = marcação branco-gelo (`✕ ÁGUA`); **acerto** = marca vermelha/laranja (`✸ ACERTO`) e mensagem com o **comprimento** do navio; **afundado** = casas em âmbar/laranja (`✹ AFUND.`), animação em sequência e aviso "afundou um navio de comprimento N", com as casas do navio.
    - Os navios inimigos só são revelados nas casas atingidas/afundadas (e a frota inteira no fim de jogo).
@@ -364,6 +364,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
 ## Acessibilidade e responsividade
 
 - Layout em grid que colapsa para coluna única em telas menores; grades 10×10 dimensionadas com CSS (`clamp`, `aspect-ratio`, `minmax(0, 1fr)`) sem overflow horizontal; suporte a toque (Pointer Events) e área de toque adequada.
+- Em desktops amplos (a partir de 1400×900, incluindo 1920×1080), a partida mostra as duas grades lado a lado e o HUD em uma faixa inferior, sem rolagem vertical; o posicionamento também é compactado para caber em uma única tela.
 - Estados das células diferenciados por **cor + símbolo + texto**: intocada (`·` e rótulo acessível "não atingida"), água (`✕` + `ÁGUA` quando há espaço), acerto (`✸` + `ACERTO`), afundado (`✹` + `AFUND.`). Em telas pequenas os símbolos continuam visíveis e o texto completo permanece em `aria-label`.
 - Células são botões com `aria-label` descritivo e atualizado a cada estado; grade de ataque navegável por setas com foco visível; `role="grid"` com rótulos A–J e 1–10.
 - Regiões `aria-live` (`polite`/`assertive`) para anúncios, último evento, log, toasts e overlay de fim de jogo; foco é movido para o botão **Revanche** ao abrir o overlay de fim de jogo e para **Voltar ao lobby** no overlay de adversário ausente.
@@ -430,7 +431,7 @@ Execute preferencialmente com **duas abas/janelas** (mesma máquina) e depois co
 - [ ] Última casa de um navio: casas do navio acendem em sequência, banner "NAVIO AFUNDADO — comprimento N", aviso nas duas telas; silhueta do navio afundado aparece na grade de ataque.
 - [ ] Clicar rapidamente duas vezes na mesma casa durante a animação: apenas um tiro é computado (sem erro visível ou com bloqueio visual).
 - [ ] Confirmar que a grade de ataque não mostra silhuetas de navios não atingidos (inspecionar visualmente e no DOM).
-- [ ] Confirmar que a grade inferior mostra sua frota em ciano e as marcas dos tiros recebidos (água branca, acerto laranja, afundado âmbar).
+- [ ] Confirmar que a sua grade mostra sua frota em ciano e as marcas dos tiros recebidos (água branca, acerto laranja, afundado âmbar).
 - [ ] Verificar HUD: precisão, navios afundados X/5, tiros e acertos atualizam em tempo real; log de comunicações registra os eventos.
 - [ ] Afundar os 5 navios / 17 casas: overlay de vitória para quem venceu e de derrota para o outro, com estatísticas corretas, frotas reveladas nas duas grades e foco no botão **Revanche**.
 

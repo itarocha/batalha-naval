@@ -68,7 +68,7 @@ O front-end continua 100% puro: o Spring Boot só entrega arquivos estáticos e 
 - Regras autoritativas no servidor: validação de frota, turnos, tiros, resultados, vitória.
 - Lobby com criação/entrada em sala e compartilhamento de link LAN.
 - Posicionamento visual dos navios (mouse e toque), com rotação.
-- Partida em tempo real: grade superior de ataque e grade inferior da própria frota com jogadas do adversário.
+- Partida em tempo real: grade de ataque e grade da própria frota com jogadas do adversário.
 - Mensagens coloridas de erro/acerto/afundamento com comprimento do navio.
 - Animações e identidade visual neon/esfumaçada.
 - Testes unitários e teste de integração ponta a ponta em Java.
@@ -150,7 +150,7 @@ Um disparo válido exige: fase `PLAYING`, jogador da vez, coordenada válida e a
 
 - Todo acerto (`HIT` ou `SUNK`) informa `shipLength`.
 - `SUNK` também informa `sunkCells` (todas as casas do navio afundado).
-- O jogador que sofre o disparo recebe o mesmo resultado na perspectiva dele (marca na grade inferior e vê a mensagem com o comprimento do navio).
+- O jogador que sofre o disparo recebe o mesmo resultado na perspectiva dele (marca na sua grade e vê a mensagem com o comprimento do navio).
 - Após tiro válido sem fim de jogo, o turno passa ao adversário.
 - Tiros inválidos (fora do turno, repetido, coordenada inválida, fase errada) são rejeitados com `error` e não alteram o estado.
 
@@ -349,7 +349,7 @@ Idioma: **pt-BR**. Quatro estados de tela, todos numa única página:
 
 ### 7.2 Posicionamento
 
-- Grade 10×10 (a mesma que será a grade inferior no jogo) com cabeçalhos A–J e 1–10.
+- Grade 10×10 (a mesma que será a sua grade no jogo) com cabeçalhos A–J e 1–10.
 - "Doca" lateral/inferior com os 5 navios, seus nomes e comprimentos, indicando quais já foram posicionados.
 - Interação:
   - arrastar e soltar navio da doca na grade (Pointer Events: mouse e toque);
@@ -363,20 +363,20 @@ Idioma: **pt-BR**. Quatro estados de tela, todos numa única página:
 
 ### 7.3 Partida
 
-Layout principal (desktop): duas grades empilhadas verticalmente + painel lateral estilo console naval (status, estatísticas HUD, radar decorativo e log). Mobile: tudo em coluna única com rolagem vertical suave.
+Layout principal (desktop amplo, a partir de 1400×900, incluindo 1920×1080): duas grades lado a lado (ataque à esquerda e própria frota à direita) + HUD em faixa inferior estilo console naval (status, estatísticas HUD, radar decorativo e log), sem rolagem vertical. Em larguras menores, as grades voltam a ficar empilhadas com o painel lateral; mobile: tudo em coluna única com rolagem vertical suave. A tela de posicionamento também é compactada no desktop amplo para caber em uma única tela.
 
 - **Cabeçalho**: logo/nome, código da sala, indicador de turno ("Sua vez" / "Vez do adversário") com cor e pulso, e cartões HUD de estatísticas (ex.: "Precisão", "Navios inimigos restantes X/5", "Tiros") com dados reais da partida — nunca valores fictícios como um "win rate" fixo.
-- **Grade superior — Ataque**:
+- **Grade de ataque — Frota inimiga**:
   - mostra apenas os disparos do próprio jogador;
   - célula intocada: azul-petróleo escuro com linhas de grade ciano; erro: marca branco-gelo; acerto: marca vermelha/laranja incandescente; navio afundado: casas com moldura laranja e chamas estilizadas;
   - interativa somente quando é a vez do jogador; cursor de mira e glow ciano no hover; clicar envia `fire`;
   - durante a animação de resposta, bloqueia cliques (evita disparos duplos; servidor também valida);
   - nunca mostra navios não atingidos (até o fim de jogo, quando as frotas são reveladas).
-- **Grade inferior — Minha Frota / Jogadas do adversário**:
+- **Sua frota — Minha frota / Jogadas do adversário**:
   - navios do jogador desenhados como silhuetas vistas de cima (casco com proa, via CSS/inline SVG) em ciano luminoso, ocupando as casas corretas na horizontal/vertical;
   - marcações dos tiros recebidos: erro do adversário em branco-gelo, acerto em vermelho/laranja, casas de navio afundado em laranja âmbar com chamas;
   - não interativa durante a partida.
-- **Painel lateral HUD**: radar/sonar decorativo com varredura (sem função de jogo), cartões de estatísticas, indicador de turno e log terminal.
+- **Painel HUD**: radar/sonar decorativo com varredura (sem função de jogo), cartões de estatísticas, indicador de turno e log terminal; fica em faixa inferior no desktop amplo e em painel lateral nas larguras intermediárias.
 - **Painel de mensagens**: último evento em destaque (toast/banner) + histórico curto com rolagem (ex.: "Você atingiu um navio de comprimento 4 em C7.", "Adversário acertou um navio de comprimento 3.", "Você afundou o porta-aviões (5)."). Região `aria-live="polite"`.
 - **Fim de jogo**: overlay em tela cheia com vitória/derrota, animação, estatísticas, frotas reveladas (inclusive na grade de ataque) e botões **Revanche** / **Sair**. Se um pediu revanche, o outro vê "Adversário quer revanche" e o botão muda para "Aguardando..."; ambos → nova fase de posicionamento.
 - **Desconexão**: overlay "O adversário saiu da partida" com botão para voltar ao lobby. Se a própria conexão cair, overlay "Conexão perdida" com opção de recarregar.
@@ -384,6 +384,7 @@ Layout principal (desktop): duas grades empilhadas verticalmente + painel latera
 ### 7.4 Responsividade e acessibilidade
 
 - Grades dimensionadas com CSS (`clamp`, `aspect-ratio`, grid), sem overflow horizontal; alvos de toque confortáveis.
+- Em desktops amplos (a partir de 1400×900, incluindo 1920×1080), partida e posicionamento cabem em uma única tela sem rolagem vertical; abaixo disso, o layout anterior com rolagem é preservado.
 - Estados diferenciados por **cor + símbolo + texto** (não depender só de cor): ex. `·` intocado, `✕` erro, `✸` acerto, `☠`/`✹` afundado.
 - Células da grade de ataque acessíveis por teclado (botões/grade com foco visível) quando interativas.
 - `aria-live` para mensagens; foco gerenciado nos overlays.
@@ -403,7 +404,7 @@ Layout principal (desktop): duas grades empilhadas verticalmente + painel latera
 - acertos/afundamentos em **laranja e vermelho incandescentes**, com explosão/chamas estilizadas; erros em **branco-gelo**;
 - **HUD** com molduras de canto, tipografia condensada em maiúsculas, radar/sonar e cartões de estatísticas.
 
-A referência serve só de direção estética: nenhum arquivo, logo ou imagem dela será usado no jogo. O layout terá as duas grades exigidas (ataque na superior, frota/jogadas do adversário na inferior), e não a grade única da imagem.
+A referência serve só de direção estética: nenhum arquivo, logo ou imagem dela será usado no jogo. O layout terá as duas grades exigidas (ataque e frota/jogadas do adversário; lado a lado no desktop amplo e empilhadas em telas menores), e não a grade única da imagem.
 
 - **Fundo:** azul-marinho `#04111f` → `#071d2e`, com névoa azul-petróleo animada por camadas desfocadas (CSS puro), vinheta escura, brilho de consoles ao fundo e linhas de varredura sutis.
 - **Paleta (variáveis CSS):**
