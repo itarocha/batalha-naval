@@ -56,6 +56,7 @@ batalha_naval/
         ├── net.js             # cliente WebSocket com reconexão de transporte
         ├── rules.js           # coordenadas, frota, validação local, posicionamento aleatório
         ├── board.js           # componente de grade 10×10, células acessíveis, silhuetas
+        ├── ship-art.js        # desenhos SVG vista de cima por tipo de navio
         ├── placement.js       # doca, arrastar/soltar, girar, prévia, aleatório, limpar, confirmar
         ├── game.js            # partida, turnos, HUD, log, animações, fim de jogo, revanche
         ├── animations.js      # partículas e efeitos (WAAPI/CSS)
@@ -380,7 +381,7 @@ O servidor envia `shot_result` (com `gameOver: true`) e em seguida `game_over` p
 - **Posicionamento aleatório editável**: gera sempre um layout válido (5 navios, 17 casas, sem sobreposição), que pode ser movido, girado, removido ou limpo antes de confirmar.
 - **Link de convite LAN** com detecção de IP via `/api/lan-info`, botões de copiar código e link (com fallback de cópia quando `navigator.clipboard` não está disponível em HTTP na LAN) e preenchimento automático via `?sala=`.
 - **Revanche na mesma sala** com aviso de pendência para o adversário e botão "Aguardando adversário…".
-- **Radar/sonar decorativo** no painel HUD, silhuetas de navios com proa/popa desenhadas em CSS (segmentos por casa), animações de erro (onda/ripple branco), acerto (explosão/partículas + shake), afundamento (casas em sequência + banner), troca de turno (banner) e fim de jogo (overlay com raios e entrada animada).
+- **Radar/sonar decorativo** no painel HUD, silhuetas vetoriais de navios vistas de cima em SVG inline com desenho próprio por tipo (porta-aviões com convés de voo, pista e ilha; encouraçado com torres e canhões; destroier com canhão de proa, lançadores e heliponto; submarino com vela, escotilha e aletas; barco de patrulha com cabine, antena e canhão), usadas na grade, na prévia e na doca; animações de erro (onda/ripple branco), acerto (explosão/partículas + shake), afundamento (casas em sequência + banner), troca de turno (banner) e fim de jogo (overlay com raios e entrada animada).
 - **Log de eventos** numerado no painel de comunicações e mensagem do último evento em destaque.
 
 ---

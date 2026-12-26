@@ -245,6 +245,7 @@ batalha_naval/
 │           ├── net.js                   (cliente WebSocket + protocolo)
 │           ├── rules.js                 (coordenadas e validação local da frota)
 │           ├── board.js                 (componente de grade 10×10)
+│           ├── ship-art.js              (silhuetas SVG vista de cima por tipo de navio)
 │           ├── placement.js             (frota, arrastar/soltar, rotacionar)
 │           ├── game.js                  (estado da partida, log, estatísticas)
 │           ├── animations.js            (partículas e efeitos via WAAPI/CSS)
@@ -373,7 +374,7 @@ Layout principal (desktop, largura a partir de 1024 px, incluindo 1280×720, 136
   - durante a animação de resposta, bloqueia cliques (evita disparos duplos; servidor também valida);
   - nunca mostra navios não atingidos (até o fim de jogo, quando as frotas são reveladas).
 - **Sua frota — Minha frota / Jogadas do adversário**:
-  - navios do jogador desenhados como silhuetas vistas de cima (casco com proa, via CSS/inline SVG) em ciano luminoso, ocupando as casas corretas na horizontal/vertical;
+  - navios do jogador desenhados como silhuetas vetoriais vistas de cima em SVG inline, com formato próprio por tipo (porta-aviões, encouraçado, destroier, submarino e barco de patrulha), em ciano luminoso, ocupando as casas corretas na horizontal/vertical;
   - marcações dos tiros recebidos: erro do adversário em branco-gelo, acerto em vermelho/laranja, casas de navio afundado em laranja âmbar com chamas;
   - não interativa durante a partida.
 - **Painel HUD**: radar/sonar decorativo com varredura (sem função de jogo), cartões de estatísticas, indicador de turno e log terminal; fica em faixa inferior no desktop amplo e em painel lateral nas larguras intermediárias.
@@ -400,7 +401,7 @@ Layout principal (desktop, largura a partir de 1024 px, incluindo 1280×720, 136
 
 - atmosfera de **centro de comando naval**: azul-marinho profundo, iluminação fria, painéis técnicos e sensação de sala de operações;
 - **grade luminosa ciano** sobre fundo azul-escuro, com coordenadas A–J e 1–10 nas bordas;
-- **navios vistos de cima** (casco com proa) em vez de simples blocos;
+- **navios vistos de cima** (casco com proa e silhuetas distintas por tipo) em vez de simples blocos;
 - acertos/afundamentos em **laranja e vermelho incandescentes**, com explosão/chamas estilizadas; erros em **branco-gelo**;
 - **HUD** com molduras de canto, tipografia condensada em maiúsculas, radar/sonar e cartões de estatísticas.
 
@@ -416,7 +417,7 @@ A referência serve só de direção estética: nenhum arquivo, logo ou imagem d
   - magenta `#ff2bd6` / violeta `#8a5cff` apenas como acento pontual (título, vitória), preservando o toque neon.
 - **Painéis:** vidro azul-escuro translúcido, borda fina ciano/aço, molduras de canto estilo HUD, brilho suave; tipografia `system-ui`/`ui-monospace` em maiúsculas com `letter-spacing` para rótulos (sem fontes externas).
 - **Células:** azul-petróleo escuro, linhas de grade ciano com glow discreto, realce interno; rótulos/ícones compactos (`MISS`, `HIT`, `AFUNDADO` + símbolo) para reforçar leitura sem depender só da cor.
-- **Navios:** silhueta de casco vista de cima (inline SVG/CSS) ocupando as casas do navio, com segmentação por casa e brilho ciano; no ataque, somente casas atingidas/afundadas são reveladas.
+- **Navios:** silhuetas vetoriais vistas de cima (SVG inline) ocupando as casas do navio, com desenho específico por tipo: porta-aviões (convés de voo, pista angulada e ilha), encouraçado (torres e canhões principais), destroier (canhão de proa, lançadores e heliponto), submarino (casco arredondado, vela e aletas) e barco de patrulha (cabine, antena e canhão), com brilho ciano; no ataque, somente casas atingidas/afundadas são reveladas. As mesmas silhuetas aparecem na doca e na prévia de posicionamento.
 - **Radar/sonar:** elemento decorativo no painel lateral, com varredura ciano animada; não interfere nas regras.
 
 ### 8.2 Animações

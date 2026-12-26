@@ -494,18 +494,19 @@ kbd {
 .dock.is-dragging .dock-ship-btn { cursor: grabbing; }
 .dock-item.is-selected .dock-ship-btn { cursor: grab; }
 
-.mini-ship { display: flex; align-items: center; justify-content: center; gap: 1px; width: 56px; height: 32px; flex: none; }
-.mini-ship[data-orientation="V"] { flex-direction: column; }
-.mini-seg { display: block; width: 9px; height: 15px; background: linear-gradient(180deg, #a9f6ff 0%, #49c9f2 32%, #1e8fbe 62%, #0b5478 100%); }
-.mini-ship[data-orientation="V"] .mini-seg { width: 15px; height: 5px; background: linear-gradient(90deg, #a9f6ff 0%, #49c9f2 32%, #1e8fbe 62%, #0b5478 100%); }
-.mini-seg.seg-bow { clip-path: polygon(0 50%, 30% 8%, 100% 8%, 100% 92%, 30% 92%); }
-.mini-seg.seg-stern { clip-path: polygon(0 8%, 74% 8%, 100% 50%, 74% 92%, 0 92%); }
-.mini-seg.seg-body { clip-path: polygon(0 8%, 100% 8%, 100% 92%, 0 92%); }
-.mini-seg.seg-single { clip-path: polygon(0 50%, 30% 8%, 78% 8%, 100% 50%, 78% 92%, 30% 92%); }
-.mini-ship[data-orientation="V"] .mini-seg.seg-bow { clip-path: polygon(50% 0, 92% 30%, 92% 100%, 8% 100%, 8% 30%); }
-.mini-ship[data-orientation="V"] .mini-seg.seg-stern { clip-path: polygon(8% 0, 92% 0, 92% 74%, 50% 100%, 8% 74%); }
-.mini-ship[data-orientation="V"] .mini-seg.seg-body { clip-path: polygon(8% 0, 92% 0, 92% 100%, 8% 100%); }
-.mini-ship[data-orientation="V"] .mini-seg.seg-single { clip-path: polygon(50% 0, 92% 30%, 92% 78%, 50% 100%, 8% 78%, 8% 30%); }
+.mini-ship {
+  display: flex; align-items: center; justify-content: center;
+  width: 56px; height: 32px; flex: none; overflow: hidden;
+  --mini-cell: 9px;
+}
+.mini-ship .mini-ship-art {
+  display: block; width: calc(var(--cells, 2) * var(--mini-cell) + 8px); height: 100%;
+  max-width: 100%; overflow: visible;
+  filter: drop-shadow(0 0 4px rgba(53, 230, 255, 0.38));
+}
+.mini-ship[data-orientation="V"] .mini-ship-art {
+  width: 22px; height: calc(var(--cells, 2) * 5px + 6px); max-height: 100%;
+}
 
 .dock-info { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; flex: 1; }
 .dock-info strong { font-size: 0.88rem; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -624,52 +625,121 @@ body.is-dragging-ship { cursor: grabbing; user-select: none; -webkit-user-select
 .board.is-locked .cell { cursor: default; }
 [data-board="own-board"] .cell { cursor: default; touch-action: auto; }
 
-/* Silhuetas dos navios (segmentos por casa) */
+/* Silhuetas vetoriais dos navios (vista de cima, por tipo) */
+.ship-overlay,
+.mini-ship {
+  --ship-hull: #28abd8;
+  --ship-hull-dark: #0a4d70;
+  --ship-deck: #093b59;
+  --ship-detail: #c9f9ff;
+  --ship-line: #a9f3ff;
+}
 .ship-overlay {
-  position: relative; z-index: 2; display: flex; gap: 1px;
+  position: relative; z-index: 2; display: block;
   width: 100%; height: 100%; pointer-events: none;
-  --ship-angle: 180deg;
   filter: drop-shadow(0 0 6px rgba(53, 230, 255, 0.55));
-  animation: shipSettle 0.28s ease both;
 }
-.ship-overlay[data-orientation="V"] { flex-direction: column; --ship-angle: 90deg; }
-.ship-seg {
-  position: relative; flex: 1 1 0; min-width: 0; min-height: 0; display: block;
-  background: linear-gradient(var(--ship-angle), #b4f7ff 0%, #4ecdf4 30%, #1f92c1 62%, #0b5478 100%);
-  opacity: 0.93;
+.ship-art {
+  display: block; width: 100%; height: 100%; overflow: visible;
 }
-.ship-overlay[data-orientation="H"] .seg-bow { clip-path: polygon(0 50%, 27% 7%, 100% 7%, 100% 93%, 27% 93%); }
-.ship-overlay[data-orientation="H"] .seg-stern { clip-path: polygon(0 7%, 72% 7%, 100% 50%, 72% 93%, 0 93%); }
-.ship-overlay[data-orientation="H"] .seg-body { clip-path: polygon(0 7%, 100% 7%, 100% 93%, 0 93%); }
-.ship-overlay[data-orientation="H"] .seg-single { clip-path: polygon(0 50%, 27% 9%, 76% 9%, 100% 50%, 76% 91%, 27% 91%); }
-.ship-overlay[data-orientation="V"] .seg-bow { clip-path: polygon(50% 0, 93% 27%, 93% 100%, 7% 100%, 7% 27%); }
-.ship-overlay[data-orientation="V"] .seg-stern { clip-path: polygon(7% 0, 93% 0, 93% 73%, 50% 100%, 7% 73%); }
-.ship-overlay[data-orientation="V"] .seg-body { clip-path: polygon(7% 0, 93% 0, 93% 100%, 7% 100%); }
-.ship-overlay[data-orientation="V"] .seg-single { clip-path: polygon(50% 0, 91% 27%, 91% 76%, 50% 100%, 9% 76%, 9% 27%); }
+.ship-art .ship-hull {
+  fill: var(--ship-hull); stroke: var(--ship-line);
+  stroke-width: 3; stroke-linejoin: round;
+}
+.ship-art .ship-deck {
+  fill: var(--ship-deck); stroke: var(--ship-line);
+  stroke-width: 1.5; stroke-opacity: 0.6; opacity: 0.95;
+}
+.ship-art .ship-super {
+  fill: var(--ship-detail); stroke: var(--ship-hull-dark);
+  stroke-width: 2; stroke-linejoin: round;
+}
+.ship-art .ship-dark {
+  fill: var(--ship-hull-dark); stroke: var(--ship-line);
+  stroke-width: 1.4; stroke-opacity: 0.45;
+}
+.ship-art .ship-funnel {
+  fill: var(--ship-hull-dark); stroke: var(--ship-detail); stroke-width: 2;
+}
+.ship-art .ship-barrel {
+  fill: none; stroke: var(--ship-detail); stroke-width: 3.4; stroke-linecap: round;
+}
+.ship-art .ship-marking-line,
+.ship-art .ship-dash {
+  fill: none; stroke: var(--ship-detail); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round; opacity: 0.82;
+}
+.ship-art .ship-dash.is-faint { opacity: 0.32; stroke-width: 1.8; }
+.ship-art .ship-stripe { fill: var(--ship-detail); opacity: 0.3; }
+.ship-art .ship-aircraft {
+  fill: var(--ship-detail); stroke: var(--ship-hull-dark);
+  stroke-width: 1.2; stroke-linejoin: round;
+}
+.ship-art .ship-mast {
+  fill: none; stroke: var(--ship-detail); stroke-width: 2.4; stroke-linecap: round;
+}
+.ship-art .ship-dot {
+  fill: var(--ship-detail); stroke: var(--ship-hull-dark); stroke-width: 1;
+}
+.ship-art .ship-ring {
+  fill: none; stroke: var(--ship-detail); stroke-width: 2.4; opacity: 0.82;
+}
+.ship-art .ship-seam {
+  fill: none; stroke: var(--ship-hull-dark); stroke-width: 2;
+  stroke-linecap: round; opacity: 0.72;
+}
+.ship-art.ship-type-submarine .ship-hull { fill: var(--ship-hull-dark); }
+.ship-art.ship-type-submarine .ship-deck { fill: var(--ship-hull); opacity: 0.85; }
+.ship-art.ship-type-submarine .ship-seam { stroke: var(--ship-hull-dark); opacity: 0.9; }
 
-.ship-seg::before { content: ""; position: absolute; background: rgba(3, 22, 38, 0.26); }
-.ship-overlay[data-orientation="H"] .ship-seg::before { left: 0; right: 0; top: 36%; height: 28%; }
-.ship-overlay[data-orientation="V"] .ship-seg::before { top: 0; bottom: 0; left: 36%; width: 28%; }
+/* Ícones menores da doca: traços proporcionalmente mais fortes */
+.mini-ship-art .ship-hull { stroke-width: 7; }
+.mini-ship-art .ship-deck { stroke-width: 2.4; }
+.mini-ship-art .ship-super { stroke-width: 4; }
+.mini-ship-art .ship-dark { stroke-width: 2.6; }
+.mini-ship-art .ship-funnel { stroke-width: 3.5; }
+.mini-ship-art .ship-barrel { stroke-width: 6; }
+.mini-ship-art .ship-marking-line,
+.mini-ship-art .ship-dash { stroke-width: 4.5; }
+.mini-ship-art .ship-mast { stroke-width: 4.5; }
+.mini-ship-art .ship-ring { stroke-width: 4.5; }
+.mini-ship-art .ship-seam { stroke-width: 3.5; }
+.mini-ship-art .ship-aircraft { stroke-width: 2.4; }
 
-.ship-overlay.is-selected { filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.65)); opacity: 0.82; }
-.ship-overlay.is-selected .ship-seg {
-  background: repeating-linear-gradient(135deg, rgba(190, 248, 255, 0.95) 0 6px, rgba(53, 230, 255, 0.55) 6px 12px);
+.ship-overlay.is-selected {
+  --ship-hull: #8cecff;
+  --ship-hull-dark: #0b5c84;
+  --ship-deck: #17658d;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 12px rgba(53, 230, 255, 0.65));
 }
+.ship-overlay.is-selected .ship-hull { stroke: #ffffff; stroke-width: 4.2; }
 
-.ship-overlay.is-preview:not(.is-invalid) { filter: drop-shadow(0 0 11px rgba(77, 255, 184, 0.8)); opacity: 0.86; animation: previewPulse 1.1s ease-in-out infinite; }
-.ship-overlay.is-preview:not(.is-invalid) .ship-seg {
-  background: linear-gradient(var(--ship-angle), #b9ffe7 0%, #5cffc8 36%, #1fc59f 70%, #0a7f6c 100%);
+.ship-overlay.is-preview:not(.is-invalid) {
+  --ship-hull: #35e6b5;
+  --ship-hull-dark: #0a6e5a;
+  --ship-deck: #0c5c4e;
+  --ship-detail: #e2fff7;
+  --ship-line: #b9ffe7;
+  filter: drop-shadow(0 0 11px rgba(77, 255, 184, 0.8)); opacity: 0.86;
+  animation: previewPulse 1.1s ease-in-out infinite;
 }
-.ship-overlay.is-invalid { filter: drop-shadow(0 0 11px rgba(255, 59, 78, 0.85)); opacity: 0.9; }
-.ship-overlay.is-invalid .ship-seg {
-  background: linear-gradient(var(--ship-angle), #ffc4c8 0%, #ff6b78 34%, #ff3b4e 65%, #861222 100%);
+.ship-overlay.is-invalid {
+  --ship-hull: #ff5b6d;
+  --ship-hull-dark: #7e1424;
+  --ship-deck: #661a27;
+  --ship-detail: #ffe2e5;
+  --ship-line: #ffc4c8;
+  filter: drop-shadow(0 0 11px rgba(255, 59, 78, 0.85)); opacity: 0.9;
 }
-
-.ship-overlay.is-sunk { filter: drop-shadow(0 0 10px rgba(255, 138, 31, 0.85)); opacity: 0.8; }
-.ship-overlay.is-sunk .ship-seg {
-  background: linear-gradient(var(--ship-angle), #ffe7b5 0%, #ffb020 34%, #ff7a1a 68%, #8f240c 100%);
+.ship-overlay.is-sunk {
+  --ship-hull: #ff9c2e;
+  --ship-hull-dark: #7c260c;
+  --ship-deck: #61260e;
+  --ship-detail: #fff0cf;
+  --ship-line: #ffe0a8;
+  filter: drop-shadow(0 0 10px rgba(255, 138, 31, 0.85)); opacity: 0.86;
 }
-.ship-overlay.is-sunk .ship-seg::before { background: rgba(64, 14, 4, 0.35); }
 
 /* Animações de impacto */
 .cell.anim-miss { animation: missFlash 0.85s ease-out both; }
@@ -982,7 +1052,7 @@ body.is-dragging-ship { cursor: grabbing; user-select: none; -webkit-user-select
   .dock-help { margin-bottom: 0.4rem; font-size: 0.75rem; line-height: 1.35; }
   .ship-dock { gap: 0.3rem; }
   .dock-ship-btn { padding: 0.38rem 0.5rem; }
-  .mini-ship { width: 48px; height: 26px; }
+  .mini-ship { width: 48px; height: 26px; --mini-cell: 8px; }
   .dock-info strong { font-size: 0.82rem; }
   .dock-info small { font-size: 0.56rem; }
   .dock-state { font-size: 0.56rem; }
@@ -1049,9 +1119,7 @@ body.is-dragging-ship { cursor: grabbing; user-select: none; -webkit-user-select
   .dock-help { display: none; }
   .ship-dock { gap: 0.18rem; }
   .dock-ship-btn { padding: 0.22rem 0.35rem; gap: 0.38rem; border-radius: 8px; }
-  .mini-ship { width: 40px; height: 21px; }
-  .mini-seg { width: 6px; height: 12px; }
-  .mini-ship[data-orientation="V"] .mini-seg { width: 12px; height: 4px; }
+  .mini-ship { width: 40px; height: 21px; --mini-cell: 7px; }
   .dock-info strong { font-size: 0.74rem; }
   .dock-info small { font-size: 0.5rem; }
   .dock-state { font-size: 0.5rem; }
@@ -1147,7 +1215,6 @@ body.is-dragging-ship { cursor: grabbing; user-select: none; -webkit-user-select
 @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.78); } }
 @keyframes hitPulse { 0%, 100% { opacity: 1; transform: translateY(-12%) scale(1); } 50% { opacity: 0.78; transform: translateY(-12%) scale(1.16); } }
 @keyframes previewPulse { 0%, 100% { opacity: 0.86; } 50% { opacity: 0.58; } }
-@keyframes shipSettle { from { opacity: 0; transform: scale(0.86); } to { opacity: 0.93; transform: scale(1); } }
 @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes overlayPop { 0% { opacity: 0; transform: translateY(22px) scale(0.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }

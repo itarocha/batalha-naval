@@ -1,5 +1,6 @@
 // Fase de posicionamento: doca, arrastar/soltar, girar, aleatório, limpar e confirmar.
 import { Board } from './board.js';
+import { createShipArt, shipTypeFor } from './ship-art.js';
 import { sound } from './audio.js';
 import {
   buildFleet,
@@ -531,6 +532,7 @@ export class PlacementController {
     const result = this.#previewFor(coord, ship);
     this.preview = {
       shipId: ship.id,
+      name: ship.name,
       cells: result.cells,
       valid: result.valid,
       reason: result.reason
@@ -722,7 +724,7 @@ export class PlacementController {
     }
     if (this.preview && this.preview.cells.length > 0) {
       overlays.push({
-        name: 'prévia',
+        name: this.preview.name || 'prévia',
         length: this.preview.cells.length,
         cells: [...this.preview.cells],
         preview: true,
@@ -760,13 +762,15 @@ export class PlacementController {
       const mini = document.createElement('span');
       mini.className = 'mini-ship';
       mini.dataset.orientation = ship.orientation;
+      mini.dataset.shipType = shipTypeFor(ship.name, ship.length);
+      mini.style.setProperty('--cells', String(ship.length));
       mini.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < ship.length; i++) {
-        const seg = document.createElement('i');
-        seg.className = 'mini-seg';
-        segmentShape(seg, i, ship.length);
-        mini.appendChild(seg);
-      }
+      mini.appendChild(createShipArt({
+        name: ship.name,
+        length: ship.length,
+        orientation: ship.orientation,
+        className: 'ship-art mini-ship-art'
+      }));
 
       const info = document.createElement('span');
       info.className = 'dock-info';
@@ -867,17 +871,5 @@ export class PlacementController {
   #hideError() {
     this.els.error.textContent = '';
     this.els.error.hidden = true;
-  }
-}
-
-function segmentShape(segment, index, length) {
-  if (length === 1) {
-    segment.classList.add('seg-single');
-  } else if (index === 0) {
-    segment.classList.add('seg-bow');
-  } else if (index === length - 1) {
-    segment.classList.add('seg-stern');
-  } else {
-    segment.classList.add('seg-body');
   }
 }

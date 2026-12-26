@@ -1,6 +1,7 @@
 // Componente de grade 10x10 reutilizado no posicionamento e na partida.
 // Cria cabeçalhos A–J / 1–10, células acessíveis, silhuetas de navios e efeitos visuais.
 import { COLUMNS, ROWS, toCoord, parseCoord } from './rules.js';
+import { createShipArt, shipTypeFor } from './ship-art.js';
 
 const STATE_LABELS = {
   '': 'não atingida',
@@ -276,7 +277,9 @@ export class Board {
       const overlay = document.createElement('div');
       overlay.className = 'ship-overlay';
       overlay.dataset.shipLength = String(length);
+      overlay.dataset.shipType = shipTypeFor(ship.name, length);
       overlay.dataset.orientation = horizontal ? 'H' : 'V';
+      overlay.setAttribute('aria-hidden', 'true');
       if (ship.sunk) {
         overlay.classList.add('is-sunk');
       }
@@ -286,6 +289,9 @@ export class Board {
       if (ship.invalid) {
         overlay.classList.add('is-invalid');
       }
+      if (ship.selected) {
+        overlay.classList.add('is-selected');
+      }
       if (horizontal) {
         overlay.style.gridColumn = `${startCol + 2} / span ${Math.max(1, length)}`;
         overlay.style.gridRow = String(startRow + 2);
@@ -294,21 +300,12 @@ export class Board {
         overlay.style.gridRow = `${startRow + 2} / span ${Math.max(1, length)}`;
       }
 
-      for (let i = 0; i < length; i++) {
-        const segment = document.createElement('span');
-        segment.className = 'ship-seg';
-        segment.style.setProperty('--seg', String(i));
-        if (length === 1) {
-          segment.classList.add('seg-single');
-        } else if (i === 0) {
-          segment.classList.add('seg-bow');
-        } else if (i === length - 1) {
-          segment.classList.add('seg-stern');
-        } else {
-          segment.classList.add('seg-body');
-        }
-        overlay.appendChild(segment);
-      }
+      overlay.appendChild(createShipArt({
+        name: ship.name,
+        length,
+        orientation: horizontal ? 'H' : 'V',
+        className: 'ship-art'
+      }));
       this.grid.appendChild(overlay);
     }
   }
